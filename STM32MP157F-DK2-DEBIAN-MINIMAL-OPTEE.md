@@ -25,15 +25,16 @@ export MACHINE=stm32mp157c-odyssey
 Download the latest [STM32MP1 OpenSTLinux Developer Package](https://www.st.com/en/embedded-software/stm32mp1dev.html#get-software) .tar archive.  
 Extract and install the SDK:   
 ```bash
-tar xvf en.SDK-x86_64-stm32mp1-openstlinux-6.6-yocto-scarthgap-mpu-v24.11.06.tar.gz
+tar xvf SDK-x86_64-stm32mp1-openstlinux-6.18-yocto-wrynose-mpu-v26.11.06.tar.gz
 chmod +x stm32mp1-openstlinux-*/sdk/st-image-weston-*.sh
 ./stm32mp1-openstlinux-*/sdk/st-image-weston-*.sh -d ${SDK_DIR}
-sudo apt install build-essential swig libgnutls28-dev
-sudo apt install libncurses5-dev libncursesw5-dev libyaml-dev u-boot-tools
+sudo apt install -y build-essential swig libgnutls28-dev
+sudo apt install -y libncurses5-dev libncursesw5-dev libyaml-dev u-boot-tools
 ```
 
 ## U-boot (Universal Bootloader)
 * [U-Boot for stm32mp1](https://docs.u-boot.org/en/latest/board/st/stm32mp1.html)
+* [Building with GCC](https://docs.u-boot-project.org/en/latest/build/gcc.html)
 * [STM32MP15 U-Boot](https://wiki.stmicroelectronics.cn/stm32mpu/wiki/STM32MP25_U-Boot)
 * [STM32MP15 U-Boot build](https://wiki.st.com/stm32mpu/wiki/U-Boot_overview#U-Boot_build)
 
@@ -52,13 +53,14 @@ cp resources/stm32mp157c-odyssey/u-boot-patch/stm32mp157c-odyssey.dts u-boot/arc
 
 ```bash
 cd ${WORKSPACE_DIR}
-git clone -b v2023.10-stm32mp-r1.2 https://github.com/STMicroelectronics/u-boot --depth=1
+git clone -b v2026.04-stm32mp-r1 https://github.com/STMicroelectronics/u-boot --depth=1
 cd u-boot/
 source ${SDK_DIR}/environment-setup
 export KBUILD_OUTPUT=${UBOOT_DIR}/out
+export HOSTCC=/usr/bin/gcc
 make distclean
 make stm32mp15_defconfig
-make DEVICE_TREE=${MACHINE} all
+make DEVICE_TREE=st/${MACHINE} all
 ```
 Artifacts:
 * u-boot/out/u-boot.dtb
@@ -83,7 +85,7 @@ cp resources/stm32mp157c-odyssey/optee_os-patch/stm32mp157c-odyssey.dtsi optee_o
 
 ```bash
 cd ${WORKSPACE_DIR}
-git clone -b 4.0.0-stm32mp-r1.2 https://github.com/STMicroelectronics/optee_os.git --depth=1
+git clone -b 4.8.0-stm32mp-r1 https://github.com/STMicroelectronics/optee_os.git --depth=1
 cd optee_os/
 source ${SDK_DIR}/environment-setup
 unset LDFLAGS;
@@ -116,13 +118,13 @@ cp resources/stm32mp157c-odyssey/arm-trusted-firmware-patch/stm32mp157c-odyssey.
 
 ```bash
 cd ${WORKSPACE_DIR}
-git clone -b v2.10-stm32mp-r1.2 https://github.com/STMicroelectronics/arm-trusted-firmware.git --depth=1
+git clone -b v2.14-stm32mp-r1 https://github.com/STMicroelectronics/arm-trusted-firmware.git --depth=1
 cd arm-trusted-firmware/
-# Remove the -pedantic flag to be able to compile the fiptool
-sed -i 's/ -pedantic//g' tools/fiptool/Makefile
 source ${SDK_DIR}/environment-setup
 unset LDFLAGS;
 unset CFLAGS;
+export AS=arm-ostl-linux-gnueabi-gcc
+export HOSTCC=/usr/bin/gcc
 make realclean
 ```
 In case of the `SD card` do:
@@ -140,8 +142,6 @@ Build the `TF-A` and `FIP`:
 make PLAT=stm32mp1 \
     STM32MP13=0 \
     STM32MP15=1 \
-    STM32MP_SDMMC=${STM32MP_SDMMC} \
-    STM32MP_EMMC=${STM32MP_EMMC} \
     ARCH=aarch32 \
     ARM_ARCH_MAJOR=7 \
     AARCH32_SP=optee \
@@ -188,7 +188,7 @@ cp resources/stm32mp157c-odyssey/linux-patch/stm32mp157c-odyssey.dts linux/arch/
 
 ```bash
 cd ${WORKSPACE_DIR}
-git clone -b v6.6-stm32mp-r1.2 https://github.com/STMicroelectronics/linux.git --depth=1
+git clone -b v6.18-stm32mp-r1 https://github.com/STMicroelectronics/linux.git --depth=1
 cd linux
 export OUTPUT_BUILD_DIR=$PWD/build
 mkdir -p ${OUTPUT_BUILD_DIR}
@@ -201,7 +201,7 @@ make ${IMAGE_KERNEL} vmlinux dtbs LOADADDR=0xC2000040 O="${OUTPUT_BUILD_DIR}" LO
 make modules O="${OUTPUT_BUILD_DIR}" LOCALVERSION=
 make INSTALL_MOD_PATH="${OUTPUT_BUILD_DIR}/install_artifact" modules_install O="${OUTPUT_BUILD_DIR}" LOCALVERSION=
 mkdir -p ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/
-rm ${OUTPUT_BUILD_DIR}/install_artifact/lib/modules/6.6.48/build
+rm ${OUTPUT_BUILD_DIR}/install_artifact/lib/modules/6.18.37/build
 cp ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/${IMAGE_KERNEL} ${OUTPUT_BUILD_DIR}/install_artifact/boot/
 cp ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/dts/st/${MACHINE}.dtb ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/
 # To copy all the available ST *.dtb files do:
@@ -210,14 +210,16 @@ cp ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/dts/st/${MACHINE}.dtb ${OUTPUT_BUILD_DI
 Artifacts:
 * linux/build/install_artifact/boot/uImage
 * linux/build/install_artifact/boot/dtbs/stm32mp157f-dk2.dtb
-* linux/build/install_artifact/lib/modules/6.6.48/
+* linux/build/install_artifact/lib/modules/6.18.37/
 
 ## Debian rootfs
+* [rcn-ee.com/rootfs/eewiki/minfs](https://rcn-ee.com/rootfs/eewiki/minfs/)
+
 ```bash
 cd ${WORKSPACE_DIR}
-wget -c https://rcn-ee.com/rootfs/eewiki/minfs/debian-12.9-minimal-armhf-2025-02-05.tar.xz
-tar xf debian-12.9-minimal-armhf-2025-02-05.tar.xz
-export ROOTFS_TAR=${WORKSPACE_DIR}/debian-12.9-minimal-armhf-2025-02-05/armhf-rootfs-debian-bookworm.tar
+wget -c https://rcn-ee.com/rootfs/eewiki/minfs/debian-13.8-base-armhf-2026-12-01.tar.xz
+tar xf debian-13.8-base-armhf-2026-12-01.tar.xz
+export ROOTFS_TAR=${WORKSPACE_DIR}/debian-13.8-base-armhf-2026-12-01/armhf-rootfs-debian-trixie.tar
 ```
 
 ## Populate the SD card or create the eMMC / SD card image file
@@ -225,6 +227,18 @@ export ROOTFS_TAR=${WORKSPACE_DIR}/debian-12.9-minimal-armhf-2025-02-05/armhf-ro
 * [STM32 MPU Flash mapping](https://wiki.st.com/stm32mpu/wiki/STM32_MPU_Flash_mapping)
 * [extlinux.conf Menu Customization](https://www.willhaley.com/blog/extlinux-menu/)
 * [Debian logo wallpaper](https://github.com/shriramters/wallpapers/blob/main/bin/debian-swirl-4k-dark.png)
+* [Mount a Linux disk in WSL 2](https://learn.microsoft.com/en-us/windows/wsl/wsl2-mount-disk)  
+
+<details>
+<summary>How to mount an SD card from Windows in WSL 2</summary>
+
+Run in Powershell under Administrator:
+```powershell
+Get-CimInstance -Query "SELECT * from Win32_DiskDrive"
+# Replace PHYSICALDRIVEX with the correct one
+wsl --mount  \\.\PHYSICALDRIVEX --bare
+```
+</details>
 
 Call `lsblk` to determine the device entry for the SD card.  
 In case of `sdX` (replace the `sdX` with the correct one) do:
@@ -309,7 +323,7 @@ sudo cp -rv ./linux/build/install_artifact/lib/* ${ROOTFS}/lib/
 sudo sh -c "echo 'PARTUUID=${ROOTFS_PARTUUID}  /  auto  errors=remount-ro  0  1' > ${ROOTFS}/etc/fstab"
 sudo mkdir -p ${ROOTFS}/boot/firmware/
 sudo cp resources/sysconf.txt ${ROOTFS}/boot/firmware/
-sudo sh -c "echo 'Debian GNU/Linux 12 \134n \l \n' > ${ROOTFS}/etc/issue"
+sudo sh -c "echo 'Debian GNU/Linux 13 \134n \l \n' > ${ROOTFS}/etc/issue"
 # Copy/replace the Broadcom/Cypress 802.11 wireless card firmware
 sudo cp -rv ${SDK_DIR}/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/usr/lib/firmware/* ${ROOTFS}/usr/lib/firmware/
 # Copy the GPU drivers
@@ -327,7 +341,7 @@ sudo ln -sr ${ROOTFS}/usr/lib/firmware/brcm/brcmfmac43430-sdio.bin ${ROOTFS}/usr
 ```
 </details>
 
-Edit the `${ROOTFS}/boot/firmware/sysconf.txt` file to setup essential system configurations, such as `user name`, `user password`, `hostname`, etc, at the system boot using the `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`  
+Edit the `${ROOTFS}/boot/firmware/sysconf.txt` file to setup essential system configurations, such as `user name`, `user password`, `hostname`, etc, which to be applided at the first system boot by the `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.  
 Unmount the rootfs partition and detach a loop device (if used)  
 ```bash
 sudo umount ${ROOTFS}

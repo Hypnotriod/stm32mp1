@@ -53,6 +53,9 @@ hostname=stm32mp157f-dk2
 # timezone - Set the system timezone.
 timezone=Etc/GMT+0
 
+# usb_enable_dhcp - enable usb gadget to startup in dhcp mode, useful for Win/Mac with ICS enabled
+#usb_enable_dhcp=yes
+
 # enable_ufw - enable ufw firewall (https://en.wikipedia.org/wiki/Uncomplicated_Firewall)
 #enable_ufw=yes
 
@@ -64,3 +67,6 @@ ufw_allow_ssh=yes
 
 # ufw_allow_https - allow https access over port 443
 #ufw_allow_https=yes
+
+# ufw_allow_vnc - allow vnc access over port 5901
+#ufw_allow_vnc=yes
