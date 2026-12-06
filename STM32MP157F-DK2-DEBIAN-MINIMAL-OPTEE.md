@@ -252,7 +252,7 @@ wsl --mount  \\.\PHYSICALDRIVE* --bare
 * [Debian logo wallpaper](https://github.com/shriramters/wallpapers/blob/main/bin/debian-swirl-4k-dark.png)
 * [Mount a Linux disk in WSL 2](https://learn.microsoft.com/en-us/windows/wsl/wsl2-mount-disk)  
 
-Insert an SD card into the PC and run `lsblk` to determine the SD card device name:
+Insert an SD card into the host machine and run `lsblk` to determine the SD card device name:
 ```bash
 lsblk
 ```
@@ -279,7 +279,7 @@ dd if=/dev/zero of=${IMAGE_FILE} bs=1G count=2
 export DISK=$(sudo losetup --partscan --show --find ${IMAGE_FILE})
 export DISK_P=${DISK}p
 ```
-Format the disk and populate it with the artifacts.
+Format the disk and populate it with the artifacts.  
 For the `SD card` or `SD card image`, use:
 ```bash
 cd ${WORKSPACE_DIR}
@@ -362,7 +362,7 @@ sudo ln -sr ${ROOTFS}/usr/lib/firmware/brcm/brcmfmac43430-sdio.bin ${ROOTFS}/usr
 ```
 </details>
 
-For a prebuilt image, edit `${ROOTFS}/boot/firmware/sysconf.txt` to set essential system configurations, such as `user name`, `user password`, and `hostname`. These settings are applied at the first system boot by `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.
+For a prebuilt image, edit `${ROOTFS}/boot/firmware/sysconf.txt` to set essential system configurations, such as `user name`, `user password`, and `hostname`. These settings are applied at the first system boot by `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.  
 Unmount the rootfs partition and detach the loop device (if used):
 ```bash
 sudo umount ${ROOTFS}
@@ -396,8 +396,8 @@ sudo resize2fs /dev/${BLOCK_DEVICE}p3
 ```
 
 ## After flashing an image file to a microSD card
-Use the following commands to grow the `rootfs` partition to the full microSD card capacity.
-Run `lsblk` to determine the SD card device name.
+Use the following commands to grow the `rootfs` partition to the full microSD card capacity.  
+Run `lsblk` to determine the SD card device name.  
 For `sdX` (replace `sdX` with the correct device name):
 ```bash
 export DISK=/dev/sdX
