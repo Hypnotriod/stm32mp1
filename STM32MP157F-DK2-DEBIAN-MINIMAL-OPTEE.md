@@ -19,11 +19,11 @@ export MACHINE=stm32mp157c-dk2
 export MACHINE=stm32mp157c-odyssey
 ```
 
-## STM32mpu SDK
+## STM32MPU SDK
 * [STM32MPU Developer Package](https://wiki.st.com/stm32mpu/wiki/STM32MPU_Developer_Package#Installing_the_SDK)  
 
-Download the latest [STM32MP1 OpenSTLinux Developer Package](https://www.st.com/en/embedded-software/stm32mp1dev.html#get-software) .tar archive.  
-Extract and install the SDK:   
+Download the latest [STM32MP1 OpenSTLinux Developer Package](https://www.st.com/en/embedded-software/stm32mp1dev.html#get-software) `.tar` archive.  
+Extract and install the SDK:  
 ```bash
 tar xvf SDK-x86_64-stm32mp1-openstlinux-6.18-yocto-wrynose-mpu-v26.11.06.tar.gz
 chmod +x stm32mp1-openstlinux-*/sdk/st-image-weston-*.sh
@@ -41,7 +41,7 @@ sudo apt install -y libncurses5-dev libncursesw5-dev libyaml-dev u-boot-tools
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
 
-Based on the [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Execute after the `git clone` command:
+Based on [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Apply these patches after the `git clone` command:
 ```bash
 cp resources/stm32mp157c-odyssey/u-boot-patch/stm32mp1.c u-boot/board/st/stm32mp1/
 cp resources/stm32mp157c-odyssey/u-boot-patch/stm32mp15_defconfig u-boot/configs/
@@ -72,7 +72,7 @@ Artifacts:
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
 
-Based on the [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Execute after the `git clone` command:
+Based on [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Apply these patches after the `git clone` command:
 ```bash
 cp resources/stm32mp157c-odyssey/optee_os-patch/clk-stm32mp15.c optee_os/core/drivers/clk/
 cp resources/stm32mp157c-odyssey/optee_os-patch/conf.mk optee_os/core/arch/arm/plat-stm32mp1/
@@ -106,7 +106,7 @@ Artifacts:
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
 
-Based on the [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Execute after the `git clone` command:
+Based on [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Apply these patches after the `git clone` command:
 ```bash
 cp resources/stm32mp157c-odyssey/arm-trusted-firmware-patch/stm32mp1_def.h arm-trusted-firmware/plat/st/stm32mp1/
 cp resources/stm32mp157c-odyssey/arm-trusted-firmware-patch/stm32mp1_shared_resources.c arm-trusted-firmware/plat/st/stm32mp1/
@@ -126,12 +126,12 @@ export AS=arm-ostl-linux-gnueabi-gcc
 export HOSTCC=/usr/bin/gcc
 make realclean
 ```
-In case of the `SD card` do:
+For the `SD card`, use:
 ```bash
 export STM32MP_SDMMC=1
 export STM32MP_EMMC=0
 ```
-In case of the `eMMC` do:
+For the `eMMC`, use:
 ```bash
 export STM32MP_EMMC=1
 export STM32MP_SDMMC=0
@@ -177,7 +177,7 @@ Artifacts:
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
 
-Based on the [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Execute after the `git clone` command:
+Based on [meta-st-odyssey](https://github.com/Seeed-Studio/meta-st-odyssey/tree/openstlinux-6.1-yocto-mickledore). Apply these patches after the `git clone` command:
 ```bash
 cp resources/stm32mp157c-odyssey/linux-patch/stm32mp157c-odyssey-scmi.dtsi linux/arch/arm/boot/dts/st/
 cp resources/stm32mp157c-odyssey/linux-patch/stm32mp157c-odyssey-som.dtsi linux/arch/arm/boot/dts/st/
@@ -203,7 +203,7 @@ mkdir -p ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/
 rm ${OUTPUT_BUILD_DIR}/install_artifact/lib/modules/6.18.37/build
 cp ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/${IMAGE_KERNEL} ${OUTPUT_BUILD_DIR}/install_artifact/boot/
 cp ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/dts/st/${MACHINE}.dtb ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/
-# To copy all the available ST *.dtb files do:
+# To copy all available ST *.dtb files:
 # find ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/dts/ -name 'st*.dtb' -exec cp '{}' ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/ \;
 ```
 Artifacts:
@@ -214,7 +214,7 @@ Artifacts:
 ## Debian rootfs
 * [rcn-ee.com/rootfs/eewiki/minfs](https://rcn-ee.com/rootfs/eewiki/minfs/)
 
-To build a Debian image using the Beagleboard.org image builder do:
+To build a Debian image using the BeagleBoard.org image builder:
 ```bash
 sudo apt install -y qemu-user-static binfmt-support
 cd ${WORKSPACE_DIR}
@@ -226,7 +226,7 @@ sudo ./RootStock-NG.sh -c ./bb.org-debian-trixie-minimal-v6.18-armhf.conf
 export ROOTFS_TAR=${WORKSPACE_DIR}/image-builder/deploy/debian-13.8-minimal-v6.18-armhf-[build-date]/armhf-rootfs-debian-trixie.tar
 ```
 
-To use a prebuilt Debian image do:
+To use a prebuilt Debian image:
 ```bash
 cd ${WORKSPACE_DIR}
 wget -c https://rcn-ee.com/rootfs/eewiki/minfs/debian-13.8-base-armhf-2026-12-01.tar.xz
@@ -251,16 +251,16 @@ wsl --mount  \\.\PHYSICALDRIVE* --bare
 * [Debian logo wallpaper](https://github.com/shriramters/wallpapers/blob/main/bin/debian-swirl-4k-dark.png)
 * [Mount a Linux disk in WSL 2](https://learn.microsoft.com/en-us/windows/wsl/wsl2-mount-disk)  
 
-Insert the SD Card into PC and call `lsblk` to determine the device entry for the SD card.  
+Insert an SD card into the PC and run `lsblk` to determine the SD card device name:
 ```bash
 lsblk
 ```
-In case of `sdX` (replace the `sdX` with the correct one) do:
+For `sdX` (replace `sdX` with the correct device name):
 ```bash
 export DISK=/dev/sdX
 export DISK_P=${DISK}
 ```
-In case of `mmcblkX` (replace the `mmcblkX` with the correct one) do:
+For `mmcblkX` (replace `mmcblkX` with the correct device name):
 ```bash
 export DISK=/dev/mmcblkX
 export DISK_P=${DISK}p
@@ -270,7 +270,7 @@ Also unmount all the previous SD card partitions and erase the partition table:
 umount ${DISK_P}X
 sudo dd if=/dev/zero of=${DISK} bs=1M count=10
 ```
-Alternatively, to make an `SD card` / `eMMC` image file (2GB example) using the `loop device` do:
+Alternatively, to create a 2 GB `SD card` / `eMMC` image file using a `loop device`:
 ```bash
 cd ${WORKSPACE_DIR}
 export IMAGE_FILE=${MACHINE}.img
@@ -278,8 +278,8 @@ dd if=/dev/zero of=${IMAGE_FILE} bs=1G count=2
 export DISK=$(sudo losetup --partscan --show --find ${IMAGE_FILE})
 export DISK_P=${DISK}p
 ```
-Format the disk and populate with the artifacts  
-In case of the `SD card` or `SD card image` do:
+Format the disk and populate it with the artifacts.
+For the `SD card` or `SD card image`, use:
 ```bash
 cd ${WORKSPACE_DIR}
 export ROOTFS_PARTUUID=e91c4e10-16e6-4c0e-bd0e-77becf4a3582
@@ -300,7 +300,7 @@ sudo dd if=/dev/zero of=${DISK_P}4 bs=512K count=1
 sudo mkfs.ext4 -L rootfs ${DISK_P}5
 ```
 
-In case of the `eMMC image` do:
+For the `eMMC image`, use:
 ```bash
 cd ${WORKSPACE_DIR}
 export ROOTFS_PARTUUID=491f6117-415d-4f53-88c9-6e0de54deac6
@@ -317,10 +317,10 @@ sudo dd if=/dev/zero of=${DISK_P}2 bs=512K count=1
 sudo mkfs.ext4 -L rootfs ${DISK_P}3
 ```
 
-Mount the `rootfs` partition (replace `{DISK_P}X` with the correct partiotion number: `{DISK_P}5` for the SD card or `{DISK_P}3` for the eMMC image):
+Mount the `rootfs` partition (replace `${DISK_P}X` with the correct partition number: `${DISK_P}5` for the SD card or `${DISK_P}3` for the eMMC image):
 ```bash
 sudo mkdir /mnt/rootfs
-sudo nount {DISK_P}X /mnt/rootfs
+sudo mount ${DISK_P}X /mnt/rootfs
 export ROOTFS=/mnt/rootfs
 ```
 
@@ -329,7 +329,7 @@ Populate the `rootfs`:
 sudo tar xpvf ${ROOTFS_TAR} -C ${ROOTFS}/
 sync
 sudo mkdir -p ${ROOTFS}/boot/extlinux/
-# Skip the next 2 lines if you do not need the U-Boot splash screen:
+# Skip the next two lines if you do not need the U-Boot splash screen:
 sudo cp resources/logo/debian-logo-480-800-16bit.bmp ${ROOTFS}/boot/
 sudo sh -c "echo 'MENU BACKGROUND /boot/debian-logo-480-800-16bit.bmp' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
 sudo sh -c "echo 'TIMEOUT 10' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
@@ -341,7 +341,7 @@ sudo sh -c "echo '    FDTDIR /boot/dtbs' >> ${ROOTFS}/boot/extlinux/extlinux.con
 sudo cp -rv ./linux/build/install_artifact/boot/* ${ROOTFS}/boot/
 sudo cp -rv ./linux/build/install_artifact/lib/* ${ROOTFS}/lib/
 sudo sh -c "echo 'PARTUUID=${ROOTFS_PARTUUID}  /  auto  errors=remount-ro  0  1' > ${ROOTFS}/etc/fstab"
-# In case of the pre-built image, execute next 2 lines:
+# For a prebuilt image, execute the next two lines:
 sudo mkdir -p ${ROOTFS}/boot/firmware/
 sudo cp resources/sysconf.txt ${ROOTFS}/boot/firmware/
 # Copy/replace the Broadcom/Cypress 802.11 wireless card firmware
@@ -361,11 +361,11 @@ sudo ln -sr ${ROOTFS}/usr/lib/firmware/brcm/brcmfmac43430-sdio.bin ${ROOTFS}/usr
 ```
 </details>
 
-In case of the pre-built image, edit the `${ROOTFS}/boot/firmware/sysconf.txt` file to setup essential system configurations, such as `user name`, `user password`, `hostname`, etc, which to be applided at the first system boot by the `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.  
-Unmount the rootfs partition and detach a loop device (if used)  
+For a prebuilt image, edit `${ROOTFS}/boot/firmware/sysconf.txt` to set essential system configurations, such as `user name`, `user password`, and `hostname`. These settings are applied at the first system boot by `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.
+Unmount the rootfs partition and detach the loop device (if used):
 ```bash
 sudo umount ${ROOTFS}
-# In case of the loop device
+# If using a loop device:
 sudo losetup -d ${DISK}
 ```
 
@@ -394,15 +394,15 @@ sudo e2fsck -f /dev/${BLOCK_DEVICE}p3
 sudo resize2fs /dev/${BLOCK_DEVICE}p3
 ```
 
-## In case of an image file, after it was flashed to a microSD card
-Use the following code snippet to grow the `rootfs` partition to the full microSD card capacity:  
-Call `lsblk` to determine the device entry for the SD card.  
-In case of `sdX` (replace the `sdX` with the correct one) do:
+## After flashing an image file to a microSD card
+Use the following commands to grow the `rootfs` partition to the full microSD card capacity.
+Run `lsblk` to determine the SD card device name.
+For `sdX` (replace `sdX` with the correct device name):
 ```bash
 export DISK=/dev/sdX
 export DISK_P=${DISK}
 ```
-In case of `mmcblkX` (replace the `mmcblkX` with the correct one) do:
+For `mmcblkX` (replace `mmcblkX` with the correct device name):
 ```bash
 export DISK=/dev/mmcblkX
 export DISK_P=${DISK}p
@@ -425,5 +425,5 @@ Replace `ConditionPathIsReadWrite=/proc/sys/` with `ConditionPathIsMountPoint=/p
 #ConditionPathIsReadWrite=/proc/sys/
 ConditionPathIsMountPoint=/proc/sys/fs/binfmt_misc
 ```
-* `STM32MP157C ODYSSEY` Bluetooth is not working.  
+* Bluetooth is not working on the `STM32MP157C ODYSSEY`.
   No solution yet.
