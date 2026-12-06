@@ -102,7 +102,6 @@ Artifacts:
 ## TF-A (Arm Trusted Firmware-A) / FIP (Firmware Image Package)
 * [Trusted Firmware build instructions](https://trustedfirmware-a.readthedocs.io/en/lts-v2.10/plat/st/stm32mp1.html#build-instructions)
 * [Trusted Firmware doc](https://trustedfirmware-a.readthedocs.io/en/stable/plat/st/stm32mp1.html)
-* The `-pedantic` flag in `HOSTCCFLAGS` from `arm-trusted-firmware/tools/fiptool/Makefile` may cause the `ISO C does not support the '_FloatXX' type` errors during the fiptool compilation. Can be removed.
 
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
@@ -215,6 +214,19 @@ Artifacts:
 ## Debian rootfs
 * [rcn-ee.com/rootfs/eewiki/minfs](https://rcn-ee.com/rootfs/eewiki/minfs/)
 
+To build a Debian image using the Beagleboard.org image builder do:
+```bash
+sudo apt install -y qemu-user-static binfmt-support
+cd ${WORKSPACE_DIR}
+git clone git@github.com:beagleboard/image-builder.git --depth=1
+cd image-builder/
+cp ../resources/bb.org-debian-trixie-minimal-v6.18-armhf.conf configs/
+sudo ./RootStock-NG.sh -c ./bb.org-debian-trixie-minimal-v6.18-armhf.conf
+# Replace the "[build-date]" with the correct one
+export ROOTFS_TAR=${WORKSPACE_DIR}/image-builder/deploy/debian-13.8-minimal-v6.18-armhf-[build-date]/armhf-rootfs-debian-trixie.tar
+```
+
+To use a prebuilt Debian image do:
 ```bash
 cd ${WORKSPACE_DIR}
 wget -c https://rcn-ee.com/rootfs/eewiki/minfs/debian-13.8-base-armhf-2026-12-01.tar.xz
@@ -223,24 +235,26 @@ export ROOTFS_TAR=${WORKSPACE_DIR}/debian-13.8-base-armhf-2026-12-01/armhf-rootf
 ```
 
 ## Populate the SD card or create the eMMC / SD card image file
+<details>
+<summary>How to mount an SD card from Windows in WSL 2</summary>
+
+Run in Powershell under Administrator to list and select the partitions to mount in WSL 2 (replace `PHYSICALDRIVE*` with the correct one):
+```powershell
+Get-CimInstance -Query "SELECT * from Win32_DiskDrive"
+wsl --mount  \\.\PHYSICALDRIVE* --bare
+```
+</details>
+
 * [Flash Layout](https://wiki.st.com/stm32mpu/wiki/STM32CubeProgrammer_flashlayout)
 * [STM32 MPU Flash mapping](https://wiki.st.com/stm32mpu/wiki/STM32_MPU_Flash_mapping)
 * [extlinux.conf Menu Customization](https://www.willhaley.com/blog/extlinux-menu/)
 * [Debian logo wallpaper](https://github.com/shriramters/wallpapers/blob/main/bin/debian-swirl-4k-dark.png)
 * [Mount a Linux disk in WSL 2](https://learn.microsoft.com/en-us/windows/wsl/wsl2-mount-disk)  
 
-<details>
-<summary>How to mount an SD card from Windows in WSL 2</summary>
-
-Run in Powershell under Administrator:
-```powershell
-Get-CimInstance -Query "SELECT * from Win32_DiskDrive"
-# Replace PHYSICALDRIVEX with the correct one
-wsl --mount  \\.\PHYSICALDRIVEX --bare
+Insert the SD Card into PC and call `lsblk` to determine the device entry for the SD card.  
+```bash
+lsblk
 ```
-</details>
-
-Call `lsblk` to determine the device entry for the SD card.  
 In case of `sdX` (replace the `sdX` with the correct one) do:
 ```bash
 export DISK=/dev/sdX
@@ -256,7 +270,7 @@ Also unmount all the previous SD card partitions and erase the partition table:
 umount ${DISK_P}X
 sudo dd if=/dev/zero of=${DISK} bs=1M count=10
 ```
-Alternatively to make an `SD card` / `eMMC` image file (2GB example) using the `loop device` do:
+Alternatively, to make an `SD card` / `eMMC` image file (2GB example) using the `loop device` do:
 ```bash
 cd ${WORKSPACE_DIR}
 export IMAGE_FILE=${MACHINE}.img
@@ -303,9 +317,15 @@ sudo dd if=/dev/zero of=${DISK_P}2 bs=512K count=1
 sudo mkfs.ext4 -L rootfs ${DISK_P}3
 ```
 
-Mount the `rootfs` partition. The default `/media/${USER}/rootfs` path is used.
+Mount the `rootfs` partition (replace `{DISK_P}X` with the correct partiotion number: `{DISK_P}5` for the SD card or `{DISK_P}3` for the eMMC image):
 ```bash
-export ROOTFS=/media/${USER}/rootfs
+sudo mkdir /mnt/rootfs
+sudo nount {DISK_P}X /mnt/rootfs
+export ROOTFS=/mnt/rootfs
+```
+
+Populate the `rootfs`:
+```bash
 sudo tar xpvf ${ROOTFS_TAR} -C ${ROOTFS}/
 sync
 sudo mkdir -p ${ROOTFS}/boot/extlinux/
@@ -321,9 +341,9 @@ sudo sh -c "echo '    FDTDIR /boot/dtbs' >> ${ROOTFS}/boot/extlinux/extlinux.con
 sudo cp -rv ./linux/build/install_artifact/boot/* ${ROOTFS}/boot/
 sudo cp -rv ./linux/build/install_artifact/lib/* ${ROOTFS}/lib/
 sudo sh -c "echo 'PARTUUID=${ROOTFS_PARTUUID}  /  auto  errors=remount-ro  0  1' > ${ROOTFS}/etc/fstab"
+# In case of the pre-built image, execute next 2 lines:
 sudo mkdir -p ${ROOTFS}/boot/firmware/
 sudo cp resources/sysconf.txt ${ROOTFS}/boot/firmware/
-sudo sh -c "echo 'Debian GNU/Linux 13 \134n \l \n' > ${ROOTFS}/etc/issue"
 # Copy/replace the Broadcom/Cypress 802.11 wireless card firmware
 sudo cp -rv ${SDK_DIR}/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/usr/lib/firmware/* ${ROOTFS}/usr/lib/firmware/
 # Copy the GPU drivers
@@ -341,7 +361,7 @@ sudo ln -sr ${ROOTFS}/usr/lib/firmware/brcm/brcmfmac43430-sdio.bin ${ROOTFS}/usr
 ```
 </details>
 
-Edit the `${ROOTFS}/boot/firmware/sysconf.txt` file to setup essential system configurations, such as `user name`, `user password`, `hostname`, etc, which to be applided at the first system boot by the `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.  
+In case of the pre-built image, edit the `${ROOTFS}/boot/firmware/sysconf.txt` file to setup essential system configurations, such as `user name`, `user password`, `hostname`, etc, which to be applided at the first system boot by the `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.  
 Unmount the rootfs partition and detach a loop device (if used)  
 ```bash
 sudo umount ${ROOTFS}

@@ -5,6 +5,7 @@
 /arm-trusted-firmware/
 /linux/
 /debian*/
+/image-builder/
 /SDK-*-stm32mp1-openstlinux*
 /stm32mp1-openstlinux*
 /debian-*-armhf*
