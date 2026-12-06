@@ -214,7 +214,8 @@ Artifacts:
 ## Debian rootfs
 * [rcn-ee.com/rootfs/eewiki/minfs](https://rcn-ee.com/rootfs/eewiki/minfs/)
 
-To build a Debian image using the BeagleBoard.org image builder:
+To build a Debian image using the BeagleBoard.org image builder:  
+*default user name and password is `debian:debian`, otherwise change them in `bb.org-debian-trixie-minimal-v6.18-armhf.conf`*  
 ```bash
 sudo apt install -y qemu-user-static binfmt-support
 cd ${WORKSPACE_DIR}
