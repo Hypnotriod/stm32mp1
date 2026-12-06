@@ -88,8 +88,8 @@ cd ${WORKSPACE_DIR}
 git clone -b 4.8.0-stm32mp-r1 https://github.com/STMicroelectronics/optee_os.git --depth=1
 cd optee_os/
 source ${SDK_DIR}/environment-setup
-unset LDFLAGS;
-unset CFLAGS;
+unset LDFLAGS
+unset CFLAGS
 make PLATFORM=stm32mp1 CFG_EMBED_DTB_SOURCE_FILE=${MACHINE}.dts \
     CFLAGS32=--sysroot=${SDKTARGETSYSROOT} \
     CFG_TEE_CORE_LOG_LEVEL=2 O=build all
@@ -120,8 +120,8 @@ cd ${WORKSPACE_DIR}
 git clone -b v2.14-stm32mp-r1 https://github.com/STMicroelectronics/arm-trusted-firmware.git --depth=1
 cd arm-trusted-firmware/
 source ${SDK_DIR}/environment-setup
-unset LDFLAGS;
-unset CFLAGS;
+unset LDFLAGS
+unset CFLAGS
 export AS=arm-ostl-linux-gnueabi-gcc
 export HOSTCC=/usr/bin/gcc
 make realclean
