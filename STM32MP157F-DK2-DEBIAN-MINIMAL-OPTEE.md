@@ -396,7 +396,7 @@ sudo resize2fs /dev/${BLOCK_DEVICE}p3
 ```
 
 ## After flashing an image file to a microSD card
-Use the following commands to grow the `rootfs` partition to the full microSD card capacity.  
+On the host machine, use the following commands to grow the `rootfs` partition to the full microSD card capacity.  
 Run `lsblk` to determine the SD card device name.  
 For `sdX` (replace `sdX` with the correct device name):
 ```bash
