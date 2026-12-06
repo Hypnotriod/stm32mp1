@@ -320,9 +320,9 @@ sudo mkfs.ext4 -L rootfs ${DISK_P}3
 
 Mount the `rootfs` partition (replace `${DISK_P}X` with the correct partition number: `${DISK_P}5` for the SD card or `${DISK_P}3` for the eMMC image):
 ```bash
-sudo mkdir /mnt/rootfs
-sudo mount ${DISK_P}X /mnt/rootfs
 export ROOTFS=/mnt/rootfs
+sudo mkdir -p ${ROOTFS}
+sudo mount ${DISK_P}X ${ROOTFS}
 ```
 
 Populate the `rootfs`:
@@ -420,11 +420,5 @@ sudo resize2fs ${DISK_P}5
 ```
 
 ## Issues
-* [systemd-binfmt fails on boot if binfmt is missing from fstab](https://github.com/systemd/systemd/issues/28501)  
-Replace `ConditionPathIsReadWrite=/proc/sys/` with `ConditionPathIsMountPoint=/proc/sys/fs/binfmt_misc` in `/usr/lib/systemd/system/systemd-binfmt.service`
-```txt
-#ConditionPathIsReadWrite=/proc/sys/
-ConditionPathIsMountPoint=/proc/sys/fs/binfmt_misc
-```
 * Bluetooth is not working on the `STM32MP157C ODYSSEY`.
   No solution yet.
