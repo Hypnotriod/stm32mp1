@@ -141,6 +141,8 @@ Build the `TF-A` and `FIP`:
 make PLAT=stm32mp1 \
     STM32MP13=0 \
     STM32MP15=1 \
+    STM32MP_SDMMC=${STM32MP_SDMMC} \
+    STM32MP_EMMC=${STM32MP_EMMC} \
     ARCH=aarch32 \
     ARM_ARCH_MAJOR=7 \
     AARCH32_SP=optee \
