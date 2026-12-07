@@ -221,7 +221,7 @@ To build a Debian image using the BeagleBoard.org image builder:
 ```bash
 sudo apt install -y qemu-user-static binfmt-support
 cd ${WORKSPACE_DIR}
-git clone git@github.com:beagleboard/image-builder.git --depth=1
+git clone https://github.com/beagleboard/image-builder.git --depth=1
 cd image-builder/
 cp ../resources/bb.org-debian-trixie-minimal-v6.18-armhf.conf configs/
 sudo ./RootStock-NG.sh -c ./bb.org-debian-trixie-minimal-v6.18-armhf.conf
