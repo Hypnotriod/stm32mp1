@@ -191,22 +191,20 @@ cp resources/stm32mp157c-odyssey/linux-patch/stm32mp157c-odyssey.dts linux/arch/
 cd ${WORKSPACE_DIR}
 git clone -b v6.18-stm32mp-r1 https://github.com/STMicroelectronics/linux.git --depth=1
 cd linux
-export OUTPUT_BUILD_DIR=$PWD/build
-mkdir -p ${OUTPUT_BUILD_DIR}
+export LINUX_BUILD_DIR=$PWD/build
+mkdir -p ${LINUX_BUILD_DIR}
 source ${SDK_DIR}/environment-setup
-make O="${OUTPUT_BUILD_DIR}" defconfig fragment*.config
-cd ${OUTPUT_BUILD_DIR}
+make O="${LINUX_BUILD_DIR}" defconfig fragment*.config
+cd ${LINUX_BUILD_DIR}
 sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' .config
-export IMAGE_KERNEL="uImage"
-make ${IMAGE_KERNEL} vmlinux dtbs LOADADDR=0xC2000040 O="${OUTPUT_BUILD_DIR}" LOCALVERSION=
-make modules O="${OUTPUT_BUILD_DIR}" LOCALVERSION=
-make INSTALL_MOD_PATH="${OUTPUT_BUILD_DIR}/install_artifact" modules_install O="${OUTPUT_BUILD_DIR}" LOCALVERSION=
-mkdir -p ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/
-rm ${OUTPUT_BUILD_DIR}/install_artifact/lib/modules/6.18.37/build
-cp ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/${IMAGE_KERNEL} ${OUTPUT_BUILD_DIR}/install_artifact/boot/
-cp ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/dts/st/${MACHINE}.dtb ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/
-# To copy all available ST *.dtb files:
-# find ${OUTPUT_BUILD_DIR}/arch/${ARCH}/boot/dts/ -name 'st*.dtb' -exec cp '{}' ${OUTPUT_BUILD_DIR}/install_artifact/boot/dtbs/ \;
+export KERNEL_IMAGE="uImage"
+make ${KERNEL_IMAGE} vmlinux dtbs LOADADDR=0xC2000040 O="${LINUX_BUILD_DIR}" LOCALVERSION=
+make modules O="${LINUX_BUILD_DIR}" LOCALVERSION=
+make INSTALL_MOD_PATH="${LINUX_BUILD_DIR}/install_artifact" modules_install O="${LINUX_BUILD_DIR}" LOCALVERSION=
+mkdir -p ${LINUX_BUILD_DIR}/install_artifact/boot/dtbs/
+rm ${LINUX_BUILD_DIR}/install_artifact/lib/modules/6.18.37/build
+cp ${LINUX_BUILD_DIR}/arch/${ARCH}/boot/${KERNEL_IMAGE} ${LINUX_BUILD_DIR}/install_artifact/boot/
+cp ${LINUX_BUILD_DIR}/arch/${ARCH}/boot/dts/st/${MACHINE}.dtb ${LINUX_BUILD_DIR}/install_artifact/boot/dtbs/
 ```
 Artifacts:
 * linux/build/install_artifact/boot/uImage
@@ -347,9 +345,8 @@ sudo sh -c "echo 'PARTUUID=${ROOTFS_PARTUUID}  /  auto  errors=remount-ro  0  1'
 # For a prebuilt image, execute the next two lines:
 sudo mkdir -p ${ROOTFS}/boot/firmware/
 sudo cp resources/sysconf.txt ${ROOTFS}/boot/firmware/
-# Copy/replace the Broadcom/Cypress 802.11 wireless card firmware
+# Copy/replace the Broadcom/Cypress 802.11 wireless card firmware and the GPU drivers
 sudo cp -rv ${SDK_DIR}/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/usr/lib/firmware/* ${ROOTFS}/usr/lib/firmware/
-# Copy the GPU drivers
 sudo cp -rv ${SDK_DIR}/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/vendor/lib/* ${ROOTFS}/lib/
 sync
 ```
@@ -422,5 +419,5 @@ sudo resize2fs ${DISK_P}5
 ```
 
 ## Issues
-* Bluetooth is not working on the `STM32MP157C ODYSSEY`.
+* Bluetooth is not working on the `STM32MP157C ODYSSEY`.  
   No solution yet.
