@@ -57,10 +57,9 @@ git clone -b v2026.04-stm32mp-r1 https://github.com/STMicroelectronics/u-boot --
 cd u-boot/
 source ${SDK_DIR}/environment-setup
 export KBUILD_OUTPUT=${UBOOT_DIR}/out
-export HOSTCC=/usr/bin/gcc
 make distclean
 make stm32mp15_defconfig
-make DEVICE_TREE=st/${MACHINE} all
+make DEVICE_TREE=st/${MACHINE} HOSTCC=/usr/bin/gcc all
 ```
 Artifacts:
 * u-boot/out/u-boot.dtb
