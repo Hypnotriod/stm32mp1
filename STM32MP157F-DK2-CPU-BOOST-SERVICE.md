@@ -1,9 +1,9 @@
-# STM32MP157F DK2 CPU BOOST SERVICE
+# STM32MP157F-DK2 CPU boost service
 
 * [Dynamic voltage and frequency scaling (DVFS) caution](https://wiki.st.com/stm32mpu/wiki/How_to_change_the_CPU_frequency#Dynamic_voltage_and_frequency_scaling_-28DVFS-29_caution)
 
 Create a systemd service at `/etc/systemd/system/cpu-frequency-boost.service` to enable the CPU frequency boost.  
-For dynamic voltage and frequency scaling (650 MHz, 800 MHz), insert the following:
+For dynamic voltage and frequency scaling (650 MHz at 1.2V, 800 MHz at 1.35V), insert the following:
 ```
 [Unit]
 Description=Service for enabling CPU Boost
@@ -20,7 +20,7 @@ RemainAfterExit=true
 [Install]
 WantedBy=multi-user.target
 ``` 
-To achieve maximum performance (800 MHz), insert the following:
+To achieve maximum performance (800 MHz at 1.35V), insert the following:
 ```
 [Unit]
 Description=Service for enabling CPU Boost
