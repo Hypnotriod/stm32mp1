@@ -214,17 +214,17 @@ Artifacts:
 ## Debian rootfs
 * [rcn-ee.com/rootfs/eewiki/minfs](https://rcn-ee.com/rootfs/eewiki/minfs/)
 
-To build a Debian image using the BeagleBoard.org image builder:  
-*default user name and password is `debian:debian`, otherwise change them in `bb.org-debian-trixie-minimal-v6.18-armhf.conf`*  
+To build a Debian image using the BeagleBoard.org image builder (recommended):  
+*default user name and password is `debian:debian`, otherwise change them in `bb.org-debian-trixie-minimal-armhf.conf`*  
 ```bash
-sudo apt install -y qemu-user-static binfmt-support
+sudo apt install -y qemu-user-static
 cd ${WORKSPACE_DIR}
 git clone https://github.com/beagleboard/image-builder.git --depth=1
 cd image-builder/
-cp ../resources/bb.org-debian-trixie-minimal-v6.18-armhf.conf configs/
-sudo ./RootStock-NG.sh -c ./bb.org-debian-trixie-minimal-v6.18-armhf.conf
-# Replace the "[build-date]" with the correct one
-export ROOTFS_TAR=${WORKSPACE_DIR}/image-builder/deploy/debian-13.8-minimal-v6.18-armhf-[build-date]/armhf-rootfs-debian-trixie.tar
+cp ../resources/bb.org-debian-trixie-minimal-armhf.conf configs/
+BUILD_DATE=$(date +%Y-%m-%d)
+sudo ./RootStock-NG.sh -c ./bb.org-debian-trixie-minimal-armhf.conf
+export ROOTFS_TAR=${WORKSPACE_DIR}/image-builder/deploy/debian-13.8-minimal-armhf-${BUILD_DATE}/armhf-rootfs-debian-trixie.tar
 ```
 
 To use a prebuilt Debian image:
