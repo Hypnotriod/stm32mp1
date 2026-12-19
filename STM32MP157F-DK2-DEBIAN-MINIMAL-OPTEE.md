@@ -16,7 +16,7 @@ export MACHINE=stm32mp157f-dk2
 export MACHINE=stm32mp157c-dk2
 ```
 > [!NOTE]
-> The current `stm32mp157c-odyssey` board recipe is untested and may be incompatible with `kernel 6.18`. Please refer to [kernel-6.6/STM32MP157F-DK2-WESTON-DEBIAN.md](https://github.com/Hypnotriod/stm32mp1/blob/kernel-6.6/STM32MP157F-DK2-WESTON-DEBIAN.md)
+> The current `stm32mp157c-odyssey` board recipe is untested and may be incompatible with `kernel 6.18`. Please refer to [kernel-6.6/STM32MP157F-DK2-DEBIAN-MINIMAL-OPTEE.md](https://github.com/Hypnotriod/stm32mp1/blob/kernel-6.6/STM32MP157F-DK2-DEBIAN-MINIMAL-OPTEE.md)
 ```bash
 export MACHINE=stm32mp157c-odyssey
 ```
