@@ -423,7 +423,7 @@ sudo resize2fs ${DISK_P}5
 * `5a000000.dsi.0: Failed to write system 'brightness' attribute: No such device or address`  
 Mask the service with the following command:
 ```bash
-systemd-backlight@backlight:5a000000.dsi.0.service
+sudo systemctl mask systemd-backlight@backlight:5a000000.dsi.0.service
 ```
 
 * Bluetooth is not working on the `STM32MP157C ODYSSEY`.  
