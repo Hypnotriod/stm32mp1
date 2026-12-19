@@ -1,5 +1,6 @@
 # STM32MP157F-DK2 Weston configuration on Debian
 * [Wayland Weston overview](https://wiki.st.com/stm32mpu/wiki/Wayland_Weston_overview)
+* [How to debug Weston](https://wiki.st.com/stm32mpu/wiki/How_to_debug_Weston)
 * [Running Weston](https://wayland.pages.freedesktop.org/weston/toc/running-weston.html)
 * [weston.ini Ubuntu man page](https://manpages.ubuntu.com/manpages/focal/man5/weston.ini.5.html)
 * [weston.ini Arch manual pages](https://man.archlinux.org/man/weston.ini.5)
@@ -7,16 +8,15 @@
 
 NOTE: *This guide is using some of the environment variables declared in the [STM32MP157F-DK2 Debian build on Ubuntu PC](./STM32MP157F-DK2-DEBIAN-MINIMAL-OPTEE.md)*
 
-## Copy the GPU drivers to the SD card
+## Copy the GPU drivers to the SD card if not already done
 ```bash
 sudo cp -r ${SDK_DIR}/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/vendor/lib/* ${ROOTFS}/lib
 ```
 
 ## Copy additional resources (optional)
 ```bash
-cd ${WORKSPACE_DIR}
 sudo mkdir -p ${ROOTFS}/home/debian/Pictures/
-sudo cp resources/logo/debian-logo-480-800.jpg ${ROOTFS}/home/debian/Pictures/
+sudo cp ${WORKSPACE_DIR}/resources/logo/debian-logo-480-800.jpg ${ROOTFS}/home/debian/Pictures/
 ```
 
 ## Install Weston on target
@@ -61,7 +61,7 @@ keymap_layout=us
 [output]
 name=HDMI-A-1
 mode=off
-#mode=preffered
+#mode=preferred
 
 # DSI connector
 [output]
@@ -75,13 +75,13 @@ app-ids=1000
 [output]
 name=DPI-1
 mode=off
-#mode=preffered
+#mode=preferred
 
 # LVDS connector
 [output]
 name=LVDS-1
 mode=off
-#mode=preffered
+#mode=preferred
 
 [libinput]
 touchscreen_calibrator=true
@@ -91,53 +91,7 @@ calibration_helper=/bin/echo
 command=/usr/bin/weston --backend=rdp --shell=fullscreen --no-clients-resize
 ```
 
-* Create `/usr/lib/systemd/user/weston.service`
-```
-[Unit]
-Description=Weston, a Wayland compositor, as a user service
-Documentation=man:weston(1) man:weston.ini(5)
-Documentation=https://wayland.freedesktop.org/
-
-# Activate using a systemd socket
-Requires=weston.socket
-After=weston.socket
-
-# Since we are part of the graphical session, make sure we are started before
-Before=graphical-session.target
-
-[Service]
-Type=notify
-TimeoutStartSec=60
-WatchdogSec=20
-# Defaults to journal
-#StandardOutput=journal
-StandardError=journal
-
-EnvironmentFile=-/etc/default/debian
-Environment="XDG_RUNTIME_DIR=/home/debian"
-Environment="WESTON_USER=debian"
-Environment="WL_EGL_GBM_FENCE=0"
-# add a ~/.config/weston.ini and weston will pick-it up
-
-ExecStart=/usr/bin/weston --modules=systemd-notify.so
-ExecStop=/usr/bin/killall weston
-
-[Install]
-WantedBy=graphical-session.target
-```
-
-* Create `/usr/lib/systemd/user/weston.socket`
-```
-[Unit]
-Description=Weston, a Wayland compositor
-Documentation=man:weston(1) man:weston.ini(5)
-Documentation=https://wayland.freedesktop.org/
-
-[Socket]
-ListenStream=%t/wayland-0
-```
-
-* Create `/usr/lib/systemd/system/weston-graphical-session.service`
+* Create `/etc/systemd/system/weston-graphical-session.service` for the `debian` user
 ```
 [Unit]
 Description=Weston graphical session
@@ -149,20 +103,23 @@ After=systemd-user-sessions.service
 # If you want you can make it part of the graphical session
 #Before=graphical.target
 
-# Not necessary but just in case
-#ConditionPathExists=/dev/tty7
-
 # D-Bus is necessary for contacting logind. Logind is required.
 Wants=dbus.socket
 After=dbus.socket
 
 [Service]
-Type=simple
+Type=notify
+TimeoutStartSec=60
+WatchdogSec=20
+EnvironmentFile=-/etc/default/debian
 Environment=XDG_SESSION_TYPE=wayland
-ExecStart=/bin/systemctl --wait --user start weston.service
-RemainAfterExit=yes
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=WESTON_USER=debian
+Environment=WL_EGL_GBM_FENCE=0
+ExecStartPre=+/usr/bin/chvt 7
+ExecStart=/usr/bin/weston --modules=systemd-notify.so --log=/run/user/1000/weston.log
 
-# The user to run the session as. Pick one!
+# The user to run the session as.
 User=debian
 Group=debian
 
@@ -170,7 +127,7 @@ Group=debian
 WorkingDirectory=/home/debian
 
 # Set up a full user session for the user, required by Weston.
-PAMName=debian-autologin
+PAMName=login
 
 # A virtual terminal is needed.
 TTYPath=/dev/tty7
@@ -181,8 +138,8 @@ TTYVTDisallocate=yes
 # Fail to start if not controlling the tty.
 StandardInput=tty-fail
 
-# Defaults to journal, in case it doesn't adjust it accordingly
-#StandardOutput=journal
+# Defaults to journal.
+StandardOutput=journal
 StandardError=journal
 
 # Log this user with utmp, letting it show up with commands 'w' and 'who'.
@@ -194,17 +151,28 @@ Alias=display-manager.service
 WantedBy=multi-user.target
 ```
 
+* Reload unit files after creating or editing the service
+```bash
+sudo systemctl daemon-reload
+```
+
 ## Start Weston session process (root user)
 ```bash
-sudo XDG_RUNTIME_DIR=/run weston --tty=1
+sudo XDG_RUNTIME_DIR=/run weston
 ```
 
 ## Weston session as a systemd service (debian user)
 ```bash
-# Start/Stop
+# Start/Stop the weston graphical session
 sudo systemctl start weston-graphical-session.service
 sudo systemctl status weston-graphical-session.service
 sudo systemctl stop weston-graphical-session.service
-# Enable on startup
+# Enable the weston graphical session at system startup
 sudo systemctl enable weston-graphical-session.service
+```
+
+## Weston service logs
+```bash
+sudo journalctl -b -u weston-graphical-session.service --no-pager
+sudo tail -n 100 /run/user/1000/weston.log
 ```
