@@ -55,6 +55,10 @@ binding-modifier=ctrl
 #path=/path/to/the/application
 
 [launcher]
+icon=/usr/share/weston/icon_terminal.png
+path=/usr/bin/weston-terminal
+
+[launcher]
 #icon=/path/to/the/application-icon.png
 #path=/path/to/the/application
 #displayname=Application Display Name
