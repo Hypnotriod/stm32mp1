@@ -7,7 +7,7 @@ Go `GTK3` build for stm32mp1 `armv7hf` in `Docker` container example.
 
 ## Build locally (Ubuntu/Debian)
 ```bash
-apt install -y build-essential libgtk-3-dev libgtk-4-dev libgirepository1.0-dev
+sudo apt install -y build-essential libgtk-3-dev libgtk-4-dev libgirepository1.0-dev
 make build-gotk3-example
 ```
 
@@ -22,3 +22,21 @@ make build-armv7hf-gotk3-example
 # Windows:
 # make build-armv7hf-gotk3-example CURDIR=%cd%
 ```
+
+Artifacts:
+* gotk3-example/bin/gotk3-example-armv7hf
+
+## Run the application on the target device from Weston
+* Transfer the `gotk3-example/bin/gotk3-example-armv7hf` file to the `/home/debian/Programs/` folder on the target board.
+* Transfer the `resources/go-icon-24x24.png` file to the `/home/debian/Programs/` folder on the target board.
+* Update the `/etc/xdg/weston/weston.ini` with the following:
+```txt
+[launcher]
+icon=/home/debian/Programs/go-icon-24x24.png
+path=/home/debian/Programs/gotk3-example-armv7hf
+```
+* Restart `weston-graphical-session.service` with:
+```bash
+sudo systemctl restart weston-graphical-session.service
+```
+* A `blue gopher` icon should appear in the bottom left corner to launch the application.

@@ -54,6 +54,11 @@ binding-modifier=ctrl
 [autolaunch]
 #path=/path/to/the/application
 
+[launcher]
+#icon=/path/to/the/application-icon.png
+#path=/path/to/the/application
+#displayname=Application Display Name
+
 [keyboard]
 keymap_layout=us
 

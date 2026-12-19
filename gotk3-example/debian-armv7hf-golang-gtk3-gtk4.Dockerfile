@@ -1,4 +1,4 @@
-FROM arm32v7/golang:1.24.3-bookworm
+FROM arm32v7/golang:1.27.5-trixie
 WORKDIR /workspace
 
 RUN apt update 
