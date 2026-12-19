@@ -27,8 +27,9 @@ Artifacts:
 * gotk3-example/bin/gotk3-example-armv7hf
 
 ## Run the application on the target device from Weston
-* Transfer the `gotk3-example/bin/gotk3-example-armv7hf` file to the `/home/debian/Programs/` folder on the target board.
-* Transfer the `resources/go-icon-24x24.png` file to the `/home/debian/Programs/` folder on the target board.
+* Transfer the `gotk3-example/bin/gotk3-example-armv7hf` application file to the `/home/debian/Programs/` folder on the target board.
+* Transfer the `resources/go-icon-24x24.png` icon file to the `/home/debian/Programs/` folder on the target board.
+* Make the application executable with `sudo chmod +x gotk3-example-armv7hf`
 * Update the `/etc/xdg/weston/weston.ini` with the following:
 ```txt
 [launcher]
