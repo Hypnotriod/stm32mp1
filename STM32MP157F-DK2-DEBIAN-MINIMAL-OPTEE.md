@@ -427,7 +427,6 @@ lsblk
 Use `growpart` to extend the `rootfs` partition in the partition table (replace `mmcblkX` with the correct device name and `Y` with `5` for SD card or `3` for eMMC):
 ```bash
 sudo growpart /dev/mmcblkX Y
-sudo reboot
 ```
 Use `resize2fs` to enlarge the existing filesystem (replace `X` with the correct device index, and `Y` with `5` for SD card or `3` for eMMC):
 ```bash
