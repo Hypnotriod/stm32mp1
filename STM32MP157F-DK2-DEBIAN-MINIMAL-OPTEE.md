@@ -395,8 +395,8 @@ sudo e2fsck -f /dev/${BLOCK_DEVICE}p3
 sudo resize2fs /dev/${BLOCK_DEVICE}p3
 ```
 
-## After flashing an image file to a microSD card
-On the host machine, use the following commands to grow the `rootfs` partition to the full microSD card capacity.  
+## Extend rootfs partition after flashing an image file to an SD card
+On the host machine, use the following commands to grow the `rootfs` partition to the full SD card capacity.  
 Run `lsblk` to determine the SD card device name.  
 For `sdX` (replace `sdX` with the correct device name):
 ```bash
@@ -417,6 +417,22 @@ sudo parted ${DISK} resizepart 5 -- -1
 sudo e2fsck -f ${DISK_P}5
 # Resize the rootfs partition 5 file system
 sudo resize2fs ${DISK_P}5
+```
+
+## Extend rootfs partition on the target device
+Run `lsblk` on the target device to determine the name of the SD card or eMMC device:
+```bash
+lsblk
+```
+Use `growpart` to extend the `rootfs` partition in the partition table (replace `mmcblkX` with the correct device name and `Y` with `5` for SD card or `3` for eMMC):
+```bash
+sudo growpart /dev/mmcblkX Y
+sudo reboot
+```
+Use `resize2fs` to enlarge the existing filesystem (replace `X` with the correct device index, and `Y` with `5` for SD card or `3` for eMMC):
+```bash
+sudo resize2fs /dev/mmcblkXpY
+sudo reboot
 ```
 
 ## Issues
