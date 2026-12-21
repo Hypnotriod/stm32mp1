@@ -420,6 +420,8 @@ sudo resize2fs ${DISK_P}5
 ```
 
 ## Extend rootfs partition on the target device
+* [How to Extend a Partition with growpart and resize2fs](https://help.freakhosting.com/portals/other/how-to-resize-a-partition-after-a-disk-upgrade)  
+
 Run `lsblk` on the target device to determine the name of the SD card or eMMC device:
 ```bash
 lsblk
