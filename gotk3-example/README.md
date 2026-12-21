@@ -8,7 +8,7 @@ Go `GTK3` build for stm32mp1 `armv7hf` in `Docker` container example.
 ## Build locally (Ubuntu/Debian)
 ```bash
 sudo apt install -y build-essential libgtk-3-dev libgtk-4-dev libgirepository1.0-dev
-make build-gotk3-example
+make build APPLICATION=hello-world
 ```
 
 ## Build for the target platform inside the Docker container
@@ -16,28 +16,28 @@ make build-gotk3-example
 ```bash
 make build-armv7hf-docker-image
 ```
-* Build the gotk3 example (the initial build can take about an hour):
+* Build the gotk3 example (initial build may take about half an hour):
 ```bash
-make build-armv7hf-gotk3-example
+make build-armv7hf APPLICATION=hello-world
 # Windows:
-# make build-armv7hf-gotk3-example CURDIR=%cd%
+# make build-armv7hf-example APPLICATION=hello-world CURDIR=%cd%
 ```
 
 Artifacts:
-* gotk3-example/bin/gotk3-example-armv7hf
+* gotk3-example/bin/hello-world-armv7hf
 
 ## Run the application on the target device from Weston
-* Transfer the `gotk3-example/bin/gotk3-example-armv7hf` application file to the `/home/debian/Programs/` folder on the target board.
+* Transfer the `gotk3-example/bin/hello-world-armv7hf` application file to the `/home/debian/Programs/` folder on the target board.
 * Transfer the `resources/go-icon-24x24.png` icon file to the `/home/debian/Programs/` folder on the target board.
-* Make the application executable with `sudo chmod +x gotk3-example-armv7hf`
+* Make the application executable with `sudo chmod +x hello-world-armv7hf`
 * Update the `/etc/xdg/weston/weston.ini` with the following:
 ```txt
 [launcher]
 icon=/home/debian/Programs/go-icon-24x24.png
-path=/home/debian/Programs/gotk3-example-armv7hf
+path=/home/debian/Programs/hello-world-armv7hf
 ```
 * Restart `weston-graphical-session.service` with:
 ```bash
 sudo systemctl restart weston-graphical-session.service
 ```
-* A `blue gopher` icon should appear in the bottom left corner to launch the application.
+* A `blue gopher` icon should appear in the bottom left corner of the screen to launch the application.
