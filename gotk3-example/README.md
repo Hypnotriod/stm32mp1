@@ -20,7 +20,7 @@ make build-armv7hf-docker-image
 ```bash
 make build-armv7hf APPLICATION=hello-world
 # Windows:
-# make build-armv7hf-example APPLICATION=hello-world CURDIR=%cd%
+# make build-armv7hf APPLICATION=hello-world CURDIR=%cd%
 ```
 
 Artifacts:
