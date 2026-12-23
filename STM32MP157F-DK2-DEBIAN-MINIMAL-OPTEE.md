@@ -193,6 +193,8 @@ cd ${WORKSPACE_DIR}
 git clone -b v6.18-stm32mp-r1 https://github.com/STMicroelectronics/linux.git --depth=1
 cd linux
 export LINUX_BUILD_DIR=$PWD/build
+# Patch the otm8009a driver to prevent the backlight service from failing if the LCD panel has not yet been initialized
+sed -i 's/return -ENXIO;/return 0;/g' drivers/gpu/drm/panel/panel-orisetech-otm8009a.c
 mkdir -p ${LINUX_BUILD_DIR}
 source ${SDK_DIR}/environment-setup
 make O="${LINUX_BUILD_DIR}" defconfig fragment*.config
@@ -437,11 +439,5 @@ sudo reboot
 ```
 
 ## Issues
-* `5a000000.dsi.0: Failed to write system 'brightness' attribute: No such device or address`  
-Mask the service with the following command:
-```bash
-sudo systemctl mask systemd-backlight@backlight:5a000000.dsi.0.service
-```
-
 * Bluetooth is not working on the `STM32MP157C ODYSSEY`.  
   No solution yet.
