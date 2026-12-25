@@ -27,9 +27,9 @@ Artifacts:
 
 Build the `webview` example:
 ```bash
-make build-armv7hf GO_TAGS=gtk3_webkit2gtk_4_1 APPLICATION=webview
+make build-armv7hf APPLICATION=webview
 # Windows:
-# make build-armv7hf GO_TAGS=gtk3_webkit2gtk_4_1 APPLICATION=webview CURDIR=%cd%
+# make build-armv7hf APPLICATION=webview CURDIR=%cd%
 ```
 Artifacts:
 * gotk3-example/bin/webview-armv7hf

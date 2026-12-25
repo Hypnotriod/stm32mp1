@@ -2,6 +2,7 @@ package main
 
 import (
 	"flag"
+	"gotk3-example/resources"
 
 	webview "github.com/Hypnotriod/webview_go"
 )
@@ -16,6 +17,7 @@ func main() {
 	defer w.Destroy()
 	w.SetTitle(*url)
 	w.SetSize(*width, *height, webview.HintNone)
+	w.SetGtkStyle(resources.GtkStyleCss)
 	w.Navigate(*url)
 	w.Run()
 }
