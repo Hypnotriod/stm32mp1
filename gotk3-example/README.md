@@ -12,19 +12,27 @@ make build APPLICATION=hello-world
 ```
 
 ## Build for the target platform inside the Docker container
-* Build the Docker image:
+Build the Docker image:
 ```bash
 make build-armv7hf-docker-image
 ```
-* Build the gotk3 example (initial build may take about half an hour):
+Build the gotk3 `hello-world` example (initial build may take about half an hour):
 ```bash
-make build-armv7hf APPLICATION=hello-world
+make build-armv7hf GO_TAGS=no_x11 APPLICATION=hello-world
 # Windows:
-# make build-armv7hf APPLICATION=hello-world CURDIR=%cd%
+# make build-armv7hf GO_TAGS=no_x11 APPLICATION=hello-world CURDIR=%cd%
 ```
-
 Artifacts:
 * gotk3-example/bin/hello-world-armv7hf
+
+Build the `webview` example:
+```bash
+make build-armv7hf GO_TAGS=gtk3_webkit2gtk_4_1 APPLICATION=webview
+# Windows:
+# make build-armv7hf GO_TAGS=gtk3_webkit2gtk_4_1 APPLICATION=webview CURDIR=%cd%
+```
+Artifacts:
+* gotk3-example/bin/webview-armv7hf
 
 ## Run the application on the target device from Weston
 * Transfer the `gotk3-example/bin/hello-world-armv7hf` application file to the `/home/debian/Programs/` folder on the target board.
