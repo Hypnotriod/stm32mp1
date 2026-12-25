@@ -40,6 +40,12 @@ sudo apt install -y libncurses5-dev libncursesw5-dev libyaml-dev u-boot-tools
 * [STM32MP15 U-Boot](https://wiki.stmicroelectronics.cn/stm32mpu/wiki/STM32MP25_U-Boot)
 * [STM32MP15 U-Boot build](https://wiki.st.com/stm32mpu/wiki/U-Boot_overview#U-Boot_build)
 
+Clone U-Boot repository:
+```bash
+cd ${WORKSPACE_DIR}
+git clone -b v2026.04-stm32mp-r1 https://github.com/STMicroelectronics/u-boot --depth=1
+```
+
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
 
@@ -53,10 +59,9 @@ cp resources/stm32mp157c-odyssey/u-boot-patch/stm32mp157c-odyssey.dts u-boot/arc
 ```
 </details>
 
+Build U-Boot:
 ```bash
-cd ${WORKSPACE_DIR}
-git clone -b v2026.04-stm32mp-r1 https://github.com/STMicroelectronics/u-boot --depth=1
-cd u-boot/
+cd ${WORKSPACE_DIR}/u-boot
 source ${SDK_DIR}/environment-setup
 export KBUILD_OUTPUT=${UBOOT_DIR}/out
 make distclean
@@ -69,6 +74,12 @@ Artifacts:
 
 ## OP-TEE (Open Portable Trusted Execution Environment)
 * [How to build OP-TEE components](https://wiki.st.com/stm32mpu/wiki/How_to_build_OP-TEE_components)
+
+Clone OP-TEE repository:
+```bash
+cd ${WORKSPACE_DIR}
+git clone -b 4.8.0-stm32mp-r1 https://github.com/STMicroelectronics/optee_os.git --depth=1
+```
 
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
@@ -84,10 +95,9 @@ cp resources/stm32mp157c-odyssey/optee_os-patch/stm32mp157c-odyssey.dtsi optee_o
 ```
 </details>
 
+Build OP-TEE:
 ```bash
-cd ${WORKSPACE_DIR}
-git clone -b 4.8.0-stm32mp-r1 https://github.com/STMicroelectronics/optee_os.git --depth=1
-cd optee_os/
+cd ${WORKSPACE_DIR}/optee_os
 source ${SDK_DIR}/environment-setup
 unset LDFLAGS
 unset CFLAGS
@@ -104,6 +114,12 @@ Artifacts:
 * [Trusted Firmware build instructions](https://trustedfirmware-a.readthedocs.io/en/lts-v2.10/plat/st/stm32mp1.html#build-instructions)
 * [Trusted Firmware doc](https://trustedfirmware-a.readthedocs.io/en/stable/plat/st/stm32mp1.html)
 
+Clone Arm Trusted Firmware repository:
+```bash
+cd ${WORKSPACE_DIR}
+git clone -b v2.14-stm32mp-r1 https://github.com/STMicroelectronics/arm-trusted-firmware.git --depth=1
+```
+
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
 
@@ -116,10 +132,9 @@ cp resources/stm32mp157c-odyssey/arm-trusted-firmware-patch/stm32mp157c-odyssey.
 ```
 </details>
 
+Prepare for build:
 ```bash
-cd ${WORKSPACE_DIR}
-git clone -b v2.14-stm32mp-r1 https://github.com/STMicroelectronics/arm-trusted-firmware.git --depth=1
-cd arm-trusted-firmware/
+cd ${WORKSPACE_DIR}/arm-trusted-firmware
 source ${SDK_DIR}/environment-setup
 unset LDFLAGS
 unset CFLAGS
@@ -177,6 +192,17 @@ Artifacts:
 ## Linux kernel
 * [Modify, rebuild and reload the Linux kernel](https://wiki.st.com/stm32mpu/wiki/Getting_started/STM32MP2_boards/STM32MP257x-DK/Develop_on_Arm_Cortex-A35/Modify,_rebuild_and_reload_the_Linux_kernel)
 
+Clone Linux kernel repository:
+```bash
+cd ${WORKSPACE_DIR}
+git clone -b v6.18-stm32mp-r1 https://github.com/STMicroelectronics/linux.git --depth=1
+```
+
+Patch the otm8009a driver to prevent the backlight service from failing if the LCD panel has not yet been initialized
+```bash
+sed -i 's/return -ENXIO;/return 0;/g' linux/drivers/gpu/drm/panel/panel-orisetech-otm8009a.c
+```
+
 <details>
 <summary>stm32mp157c-odyssey patch</summary>
 
@@ -188,13 +214,10 @@ cp resources/stm32mp157c-odyssey/linux-patch/stm32mp157c-odyssey.dts linux/arch/
 ```
 </details>
 
+Build Linux kernel:
 ```bash
-cd ${WORKSPACE_DIR}
-git clone -b v6.18-stm32mp-r1 https://github.com/STMicroelectronics/linux.git --depth=1
-cd linux
+cd ${WORKSPACE_DIR}/linux
 export LINUX_BUILD_DIR=$PWD/build
-# Patch the otm8009a driver to prevent the backlight service from failing if the LCD panel has not yet been initialized
-sed -i 's/return -ENXIO;/return 0;/g' drivers/gpu/drm/panel/panel-orisetech-otm8009a.c
 mkdir -p ${LINUX_BUILD_DIR}
 source ${SDK_DIR}/environment-setup
 make O="${LINUX_BUILD_DIR}" defconfig fragment*.config
@@ -218,12 +241,16 @@ Artifacts:
 * [rcn-ee.com/rootfs/eewiki/minfs](https://rcn-ee.com/rootfs/eewiki/minfs/)
 
 To build a Debian image using the BeagleBoard.org image builder (recommended):  
-*default user name and password is `debian:debian`, otherwise change them in `bb.org-debian-trixie-minimal-armhf.conf`*  
+Clone Image Builder repository:
 ```bash
 sudo apt install -y qemu-user-static
 cd ${WORKSPACE_DIR}
 git clone https://github.com/beagleboard/image-builder.git --depth=1
-cd image-builder/
+```
+*default user name and password is `debian:debian`, otherwise change them in `bb.org-debian-trixie-minimal-armhf.conf`*  
+Build the Debian `rootfs`:
+```bash
+cd ${WORKSPACE_DIR}/image-builder
 cp ../resources/bb.org-debian-trixie-minimal-armhf.conf configs/
 BUILD_DATE=$(date +%Y-%m-%d)
 sudo ./RootStock-NG.sh -c ./bb.org-debian-trixie-minimal-armhf.conf
@@ -328,27 +355,39 @@ sudo mkdir -p ${ROOTFS}
 sudo mount ${DISK_P}X ${ROOTFS}
 ```
 
-Populate the `rootfs`:
+## Populate the `rootfs`:
 ```bash
+cd ${WORKSPACE_DIR}
 sudo tar xpvf ${ROOTFS_TAR} -C ${ROOTFS}/
 sync
 sudo mkdir -p ${ROOTFS}/boot/extlinux/
-# Skip the next two lines if you do not need the U-Boot splash screen:
+```
+Skip if you don't need the U-Boot splash screen:
+```bash
 sudo cp resources/logo/debian-logo-480-800-16bit.bmp ${ROOTFS}/boot/
 sudo sh -c "echo 'MENU BACKGROUND /boot/debian-logo-480-800-16bit.bmp' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
+```
+Configure U-Boot, fstab and populate with the kernel build artifacts:
+```bash
 sudo sh -c "echo 'TIMEOUT 10' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
 sudo sh -c "echo 'DEFAULT Linux' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
 sudo sh -c "echo 'LABEL Linux' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
 sudo sh -c "echo '    KERNEL /boot/uImage' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
 sudo sh -c "echo '    APPEND console=ttySTM0,115200 root=PARTUUID=${ROOTFS_PARTUUID} rw rootfstype=ext4 rootwait' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
 sudo sh -c "echo '    FDTDIR /boot/dtbs' >> ${ROOTFS}/boot/extlinux/extlinux.conf"
-sudo cp -rv ./linux/build/install_artifact/boot/* ${ROOTFS}/boot/
-sudo cp -rv ./linux/build/install_artifact/lib/* ${ROOTFS}/lib/
 sudo sh -c "echo 'PARTUUID=${ROOTFS_PARTUUID}  /  auto  errors=remount-ro  0  1' > ${ROOTFS}/etc/fstab"
-# For a prebuilt image, execute the next two lines:
+sudo cp -rv linux/build/install_artifact/boot/* ${ROOTFS}/boot/
+sudo cp -rv linux/build/install_artifact/lib/* ${ROOTFS}/lib/
+```
+For a prebuilt image, use:
+```bash
 sudo mkdir -p ${ROOTFS}/boot/firmware/
 sudo cp resources/sysconf.txt ${ROOTFS}/boot/firmware/
-# Copy/replace the Broadcom/Cypress 802.11 wireless card firmware and the GPU drivers
+```
+For a prebuilt image, edit `${ROOTFS}/boot/firmware/sysconf.txt` to set essential system configurations, such as `user name`, `user password`, and `hostname`. These settings are applied at the first system boot by `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.  
+  
+Copy/replace the Broadcom/Cypress 802.11 wireless card firmware and the GPU drivers:
+```bash
 sudo cp -rv ${SDK_DIR}/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/usr/lib/firmware/* ${ROOTFS}/usr/lib/firmware/
 sudo cp -rv ${SDK_DIR}/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/vendor/lib/* ${ROOTFS}/lib/
 sync
@@ -363,38 +402,14 @@ sudo cp resources/stm32mp157c-odyssey/brcmfmac43430-sdio.seeed,stm32mp157c-odyss
 sudo ln -sr ${ROOTFS}/usr/lib/firmware/brcm/brcmfmac43430-sdio.bin ${ROOTFS}/usr/lib/firmware/brcm/brcmfmac43430-sdio.seeed,stm32mp157c-odyssey.bin
 ```
 </details>
-
-For a prebuilt image, edit `${ROOTFS}/boot/firmware/sysconf.txt` to set essential system configurations, such as `user name`, `user password`, and `hostname`. These settings are applied at the first system boot by `bbbio-set-sysconf.service`. You can disable it with `sudo systemctl disable bbbio-set-sysconf`.  
-Unmount the rootfs partition and detach the loop device (if used):
+ 
+Unmount the `rootfs` partition:
 ```bash
 sudo umount ${ROOTFS}
-# If using a loop device:
-sudo losetup -d ${DISK}
 ```
-
-## Flash the eMMC image on the target device from Linux
-* [Bootable eMMC](https://linux-sunxi.org/Bootable_eMMC)
-* [mmc-utils / mmc](https://manpages.debian.org/testing/mmc-utils/mmc.1.en.html)  
-
-Transfer the `arm-trusted-firmware/build/stm32mp1/release/tf-a-*.stm32` TF-A file (built with the `STM32MP_EMMC=1` option) to the target device.  
-Transfer the eMMC image `*.img` file to the target device.  
-On target, call `lsblk` to determine the `eMMC` block device name.  
-Set the correct values for the `BLOCK_DEVICE` and `MACHINE` environment variables:  
+Detach the `loop device` (if used):
 ```bash
-export BLOCK_DEVICE=mmcblkX
-export MACHINE=stm32mp157c-odyssey
-sudo apt install -y mmc-utils
-sudo sh -c "echo 0 > /sys/block/${BLOCK_DEVICE}boot0/force_ro"
-sudo sh -c "echo 0 > /sys/block/${BLOCK_DEVICE}boot1/force_ro"
-sudo dd if=tf-a-${MACHINE}.stm32 of=/dev/${BLOCK_DEVICE}boot0 conv=notrunc
-sudo dd if=tf-a-${MACHINE}.stm32 of=/dev/${BLOCK_DEVICE}boot1 conv=notrunc
-sudo mmc bootbus set single_backward x1 x1 /dev/${BLOCK_DEVICE}
-sudo mmc bootpart enable 1 1 /dev/${BLOCK_DEVICE}
-sudo dd if=${MACHINE}.img of=/dev/${BLOCK_DEVICE}
-# Grow the rootfs partition 3 to the full eMMC capacity
-sudo parted /dev/${BLOCK_DEVICE} resizepart 3 -- -1
-sudo e2fsck -f /dev/${BLOCK_DEVICE}p3
-sudo resize2fs /dev/${BLOCK_DEVICE}p3
+sudo losetup -d ${DISK}
 ```
 
 ## Extend rootfs partition after flashing an image file to an SD card
@@ -436,6 +451,31 @@ Use `resize2fs` to enlarge the existing filesystem (replace `X` with the correct
 ```bash
 sudo resize2fs /dev/mmcblkXpY
 sudo reboot
+```
+
+## Flash the eMMC image on the target device from Linux
+* [Bootable eMMC](https://linux-sunxi.org/Bootable_eMMC)
+* [mmc-utils / mmc](https://manpages.debian.org/testing/mmc-utils/mmc.1.en.html)  
+
+Transfer the `arm-trusted-firmware/build/stm32mp1/release/tf-a-*.stm32` TF-A file (built with the `STM32MP_EMMC=1` option) to the target device.  
+Transfer the eMMC image `*.img` file to the target device.  
+On target, call `lsblk` to determine the `eMMC` block device name.  
+Set the correct values for the `BLOCK_DEVICE` and `MACHINE` environment variables:  
+```bash
+export BLOCK_DEVICE=mmcblkX
+export MACHINE=stm32mp157c-odyssey
+sudo apt install -y mmc-utils
+sudo sh -c "echo 0 > /sys/block/${BLOCK_DEVICE}boot0/force_ro"
+sudo sh -c "echo 0 > /sys/block/${BLOCK_DEVICE}boot1/force_ro"
+sudo dd if=tf-a-${MACHINE}.stm32 of=/dev/${BLOCK_DEVICE}boot0 conv=notrunc
+sudo dd if=tf-a-${MACHINE}.stm32 of=/dev/${BLOCK_DEVICE}boot1 conv=notrunc
+sudo mmc bootbus set single_backward x1 x1 /dev/${BLOCK_DEVICE}
+sudo mmc bootpart enable 1 1 /dev/${BLOCK_DEVICE}
+sudo dd if=${MACHINE}.img of=/dev/${BLOCK_DEVICE}
+# Grow the rootfs partition 3 to the full eMMC capacity
+sudo parted /dev/${BLOCK_DEVICE} resizepart 3 -- -1
+sudo e2fsck -f /dev/${BLOCK_DEVICE}p3
+sudo resize2fs /dev/${BLOCK_DEVICE}p3
 ```
 
 ## Issues
