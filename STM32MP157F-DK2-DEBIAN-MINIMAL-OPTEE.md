@@ -132,7 +132,7 @@ cp resources/stm32mp157c-odyssey/arm-trusted-firmware-patch/stm32mp157c-odyssey.
 ```
 </details>
 
-Prepare for build:
+Prepare for a build:
 ```bash
 cd ${WORKSPACE_DIR}/arm-trusted-firmware
 source ${SDK_DIR}/environment-setup
