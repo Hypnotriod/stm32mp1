@@ -93,10 +93,10 @@ bool VIRT_UART0_ReadCommand() {
   while (uartRdIndex != uartWrIndex) {
     char c = uartBuffer[uartRdIndex];
     uartRdIndex = (uartRdIndex + 1) % VUART_BUFFER_SIZE;
-    if (c == '\0' || c == '\r' || c == '\n' || c == ' ') {
+    if (c == '\0' || c == '\r' || c == '\n') {
       cmdBuffer[cmdWrIndex] = '\0';
       cmdWrIndex = 0;
-      return true;
+      return cmdBuffer[0] != '\0';
     }
     if (cmdWrIndex < (CMD_BUFFER_SIZE - 1)) {
       cmdBuffer[cmdWrIndex] = c;
