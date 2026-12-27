@@ -57,8 +57,8 @@ if [ "$1" = "stop" ]
 * Build the `CM4` project and start the debugging session.
 
 ## Switch the LED with OpenAMP over ttyRPMSG0
-* The `OPENAMP` middleware should be already enabled from the previously generated project. Otherwise enable it in `STM32CubeMX` at `Middleware and Software Packs`.
-* In each section of the `main.c` file in the previously generated project, add the following:
+* The `OPENAMP` library middleware should be already enabled from the previously generated project. Otherwise enable it in `STM32CubeMX` at `Middleware and Software Packs`.
+* In each section of the `main.c` file from the previously generated project, add the following:
 ```c
 /* USER CODE BEGIN Includes */
 #include "virt_uart.h"
@@ -94,8 +94,10 @@ bool VIRT_UART0_ReadCommand() {
     char c = uartBuffer[uartRdIndex];
     uartRdIndex = (uartRdIndex + 1) % VUART_BUFFER_SIZE;
     if (c != '\0' && c != '\r' && c != '\n' && c != ' ') {
-      cmdBuffer[cmdWrIndex] = c;
-      cmdWrIndex = (cmdWrIndex + 1) % CMD_BUFFER_SIZE;
+      if (cmdWrIndex < (CMD_BUFFER_SIZE - 1)) {
+        cmdBuffer[cmdWrIndex] = c;
+        cmdWrIndex++;
+      }
       continue;
     }
     cmdBuffer[cmdWrIndex] = '\0';
