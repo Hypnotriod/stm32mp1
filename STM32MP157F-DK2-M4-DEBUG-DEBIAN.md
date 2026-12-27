@@ -10,7 +10,12 @@
 ```bash
 sudo apt install gdbserver
 ```
-* Set a password for the `root` user and update the `/etc/ssh/sshd_config` with:
+* Set a password for the `root` user:
+```bash
+sudo su
+passwd
+```
+* Update the `/etc/ssh/sshd_config` with:
 ```txt
 PermitRootLogin yes
 ```
