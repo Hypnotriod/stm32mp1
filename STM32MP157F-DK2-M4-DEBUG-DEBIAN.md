@@ -90,13 +90,16 @@ void VIRT_UART0_RxCpltCallback(VIRT_UART_HandleTypeDef *huart) {
 }
 
 bool VIRT_UART0_ReadCommand() {
-  while (uartRdIndex != uartWrIndex) {
+  while (uartRdIndex != (volatile size_t) uartWrIndex) {
     char c = uartBuffer[uartRdIndex];
     uartRdIndex = (uartRdIndex + 1) % VUART_BUFFER_SIZE;
     if (c == '\0' || c == '\r' || c == '\n') {
+      if (cmdWrIndex == 0) {
+        continue;
+      }
       cmdBuffer[cmdWrIndex] = '\0';
       cmdWrIndex = 0;
-      return cmdBuffer[0] != '\0';
+      return true;
     }
     if (cmdWrIndex < (CMD_BUFFER_SIZE - 1)) {
       cmdBuffer[cmdWrIndex] = c;
