@@ -86,8 +86,8 @@ void VIRT_UART0_RxCpltCallback(VIRT_UART_HandleTypeDef *huart) {
   uint16_t xferSize = huart->RxXferSize;
   uint8_t *rx = huart->pRxBuffPtr;
   while (xferSize) {
-    uint16_t tail = VUART_BUFFER_SIZE - uartWrIndex;
-    uint16_t size = tail < xferSize ? tail : xferSize;
+    uint16_t buffSize = VUART_BUFFER_SIZE - uartWrIndex;
+    uint16_t size = buffSize < xferSize ? buffSize : xferSize;
     memcpy(&uartBuffer[uartWrIndex], rx, size);
     uartWrIndex = (uartWrIndex + size) % VUART_BUFFER_SIZE;
     rx += size;
