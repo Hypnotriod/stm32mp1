@@ -73,24 +73,30 @@ if [ "$1" = "stop" ]
 ```c
 /* USER CODE BEGIN PV */
 VIRT_UART_HandleTypeDef huart0;
+uint16_t uartWrIndex = 0;
+uint16_t uartRdIndex = 0;
 uint8_t uartBuffer[VUART_BUFFER_SIZE];
-size_t uartWrIndex = 0;
-size_t uartRdIndex = 0;
+uint16_t cmdWrIndex = 0;
 char cmdBuffer[CMD_BUFFER_SIZE];
-size_t cmdWrIndex = 0;
 /* USER CODE END PV */
 ```
 ```c
 /* USER CODE BEGIN 0 */
 void VIRT_UART0_RxCpltCallback(VIRT_UART_HandleTypeDef *huart) {
-  for (size_t n = 0; n < huart->RxXferSize; n++) {
-    uartBuffer[uartWrIndex] = huart->pRxBuffPtr[n];
-    uartWrIndex = (uartWrIndex + 1) % VUART_BUFFER_SIZE;
+  uint16_t xferSize = huart->RxXferSize;
+  uint8_t *rx = huart->pRxBuffPtr;
+  while (xferSize) {
+    uint16_t tail = VUART_BUFFER_SIZE - uartWrIndex;
+    uint16_t size = tail < xferSize ? tail : xferSize;
+    memcpy(&uartBuffer[uartWrIndex], rx, size);
+    uartWrIndex = (uartWrIndex + size) % VUART_BUFFER_SIZE;
+    rx += size;
+    xferSize -= size;
   }
 }
 
 bool VIRT_UART0_ReadCommand() {
-  while (uartRdIndex != (volatile size_t) uartWrIndex) {
+  while (uartRdIndex != (volatile uint16_t) uartWrIndex) {
     char c = uartBuffer[uartRdIndex];
     uartRdIndex = (uartRdIndex + 1) % VUART_BUFFER_SIZE;
     if (c == '\0' || c == '\r' || c == '\n') {
