@@ -214,7 +214,7 @@ cp resources/stm32mp157c-odyssey/linux-patch/stm32mp157c-odyssey.dts linux/arch/
 ```
 </details>
 
-Build Linux kernel:
+Prepare for a build:
 ```bash
 cd ${WORKSPACE_DIR}/linux
 export LINUX_BUILD_DIR=$PWD/build
@@ -222,6 +222,13 @@ mkdir -p ${LINUX_BUILD_DIR}
 source ${SDK_DIR}/environment-setup
 make O="${LINUX_BUILD_DIR}" defconfig fragment*.config
 cd ${LINUX_BUILD_DIR}
+```
+Use `menuconfig` if you need to tweak the kernel configurations:
+```bash
+make menuconfig
+```
+Build Linux kernel and kernel modules:
+```bash
 sed -i 's/CONFIG_LOCALVERSION_AUTO=y/CONFIG_LOCALVERSION_AUTO=n/g' .config
 export KERNEL_IMAGE="uImage"
 make ${KERNEL_IMAGE} vmlinux dtbs LOADADDR=0xC2000040 O="${LINUX_BUILD_DIR}" LOCALVERSION=
